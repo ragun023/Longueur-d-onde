@@ -1,0 +1,732 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Longueur d'Onde 🎯</title>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,700;0,9..144,900;1,9..144,400;1,9..144,700&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#0d1117;--panel:#161b22;--card:#1c2128;
+  --cream:#f5f0e8;--navy:#0e2233;--dial-face:#f5f0e8;
+  --z4:#4ab8c1;--z3:#f5842c;--z2:#f5c842;
+  --needle:#c0392b;--knob:#e74c3c;
+  --teal:#4ab8c1;--gold:#f5c842;--red:#e74c3c;
+  --text:#e8e0d4;--muted:#6e7681;--border:rgba(255,255,255,0.07);
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--text);font-family:'DM Mono',monospace;min-height:100vh;overflow-x:hidden}
+body::before{content:'';position:fixed;inset:0;background-image:radial-gradient(1px 1px at 15% 22%,rgba(255,255,255,.5) 0%,transparent 100%),radial-gradient(1px 1px at 78% 9%,rgba(255,255,255,.4) 0%,transparent 100%),radial-gradient(1.5px 1.5px at 55% 68%,rgba(255,255,255,.3) 0%,transparent 100%),radial-gradient(1px 1px at 33% 88%,rgba(255,255,255,.3) 0%,transparent 100%),radial-gradient(1px 1px at 92% 44%,rgba(255,255,255,.35) 0%,transparent 100%),radial-gradient(1px 1px at 6% 57%,rgba(255,255,255,.3) 0%,transparent 100%),radial-gradient(2px 2px at 63% 14%,rgba(255,255,255,.25) 0%,transparent 100%),radial-gradient(1px 1px at 47% 37%,rgba(255,255,255,.2) 0%,transparent 100%);pointer-events:none;z-index:0}
+#app{position:relative;z-index:1}
+.screen{display:none;min-height:100vh;padding:16px;align-items:center;justify-content:center;flex-direction:column}
+.screen.active{display:flex}
+
+/* LOGO */
+.logo-title{font-family:'Fraunces',serif;font-size:clamp(2.6rem,7vw,5rem);font-weight:900;font-style:italic;background:linear-gradient(135deg,var(--red),var(--gold),var(--teal));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;letter-spacing:-2px;line-height:1}
+.logo-sub{font-size:.68rem;color:var(--muted);letter-spacing:4px;text-transform:uppercase;margin-top:5px}
+
+/* CARD */
+.glass-card{background:var(--card);border:1px solid var(--border);border-radius:22px;padding:24px;width:100%;max-width:580px;box-shadow:0 12px 48px rgba(0,0,0,.5);max-height:92vh;overflow-y:auto;scrollbar-width:thin;scrollbar-color:var(--border) transparent}
+
+/* BTNS */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;padding:12px 24px;border-radius:12px;font-family:'DM Mono',monospace;font-size:.8rem;font-weight:500;letter-spacing:.8px;cursor:pointer;transition:all .2s;border:none;text-transform:uppercase}
+.btn-red{background:var(--red);color:#fff;box-shadow:0 4px 20px rgba(231,76,60,.4)}
+.btn-red:hover{transform:translateY(-2px);box-shadow:0 8px 28px rgba(231,76,60,.5)}
+.btn-teal{background:var(--teal);color:#0d1117;box-shadow:0 4px 18px rgba(74,184,193,.3)}
+.btn-teal:hover{transform:translateY(-2px)}
+.btn-gold{background:var(--gold);color:#0d1117;box-shadow:0 4px 18px rgba(245,200,66,.3)}
+.btn-gold:hover{transform:translateY(-2px)}
+.btn-ghost{background:transparent;color:var(--text);border:1px solid var(--border)}
+.btn-ghost:hover{border-color:var(--teal);color:var(--teal)}
+.btn-sm{padding:7px 14px;font-size:.7rem}
+.btn:disabled{opacity:.35;cursor:not-allowed;transform:none!important;box-shadow:none!important}
+.btn-full{width:100%}
+
+/* INPUTS */
+input[type=text],select,textarea{background:rgba(255,255,255,.04);border:1px solid var(--border);border-radius:10px;color:var(--text);font-family:'DM Mono',monospace;font-size:.83rem;padding:10px 14px;width:100%;outline:none;transition:border-color .2s}
+input:focus,select:focus,textarea:focus{border-color:var(--teal);box-shadow:0 0 0 3px rgba(74,184,193,.1)}
+select option{background:var(--panel)}
+label{display:block;font-size:.65rem;color:var(--muted);letter-spacing:2px;text-transform:uppercase;margin-bottom:6px}
+.field{margin-bottom:16px}
+.divider{height:1px;background:var(--border);margin:18px 0}
+.sec-title{font-family:'Fraunces',serif;font-size:1.1rem;font-weight:700;margin-bottom:12px}
+.mt{margin-top:12px}
+
+/* PLAYER */
+.p-entry{display:flex;align-items:center;gap:7px;margin-bottom:8px}
+.p-av{width:32px;height:32px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:.9rem;flex-shrink:0}
+.p-rm{background:transparent;border:1px solid var(--border);color:var(--muted);width:28px;height:28px;border-radius:7px;cursor:pointer;display:flex;align-items:center;justify-content:center;flex-shrink:0;transition:all .2s;font-size:.75rem}
+.p-rm:hover{border-color:var(--red);color:var(--red)}
+
+/* THEME GRID */
+.theme-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:7px;margin-top:6px}
+.th-btn{background:rgba(255,255,255,.03);border:1px solid var(--border);border-radius:9px;padding:8px 10px;cursor:pointer;font-family:'DM Mono',monospace;font-size:.68rem;color:var(--muted);text-align:left;transition:all .2s;display:flex;align-items:center;gap:6px}
+.th-btn.sel{background:rgba(74,184,193,.08);border-color:var(--teal);color:var(--teal)}
+
+/* GAME HEADER */
+#game-screen{padding:12px;justify-content:flex-start;padding-top:16px}
+.g-header{display:flex;justify-content:space-between;align-items:center;width:100%;max-width:660px;margin-bottom:14px;flex-wrap:wrap;gap:6px}
+.round-badge{background:var(--card);border:1px solid var(--border);border-radius:8px;padding:4px 11px;font-size:.65rem;color:var(--muted);letter-spacing:1px}
+.round-badge span{color:var(--gold)}
+.scoreboard{display:flex;gap:5px;flex-wrap:wrap}
+.sc-chip{background:var(--card);border:1px solid var(--border);border-radius:9px;padding:6px 11px;text-align:center;transition:all .3s;min-width:68px}
+.sc-chip.is-psychic{border-color:rgba(245,200,66,.5);box-shadow:0 0 14px rgba(245,200,66,.12)}
+.sc-n{font-size:.6rem;color:var(--muted);letter-spacing:1px}
+.sc-p{font-family:'Fraunces',serif;font-size:1.25rem;font-weight:700}
+.sc-r{font-size:.52rem;margin-top:1px;color:var(--gold)}
+
+/* GAME CARD */
+.game-card{background:var(--card);border:1px solid var(--border);border-radius:22px;padding:22px;width:100%;max-width:660px;box-shadow:0 8px 36px rgba(0,0,0,.4)}
+.phase-pill{display:inline-block;padding:3px 11px;border-radius:20px;font-size:.6rem;letter-spacing:2px;text-transform:uppercase;margin-bottom:10px}
+.pp-gold{background:rgba(245,200,66,.1);border:1px solid rgba(245,200,66,.3);color:var(--gold)}
+.pp-teal{background:rgba(74,184,193,.1);border:1px solid rgba(74,184,193,.3);color:var(--teal)}
+.pp-red{background:rgba(231,76,60,.1);border:1px solid rgba(231,76,60,.3);color:var(--red)}
+.pp-white{background:rgba(255,255,255,.05);border:1px solid var(--border);color:var(--text)}
+
+/* CONCEPT */
+.cpair{display:flex;align-items:center;justify-content:space-between;gap:10px;background:rgba(255,255,255,.03);border-radius:13px;padding:16px;margin:12px 0}
+.con{flex:1;text-align:center}
+.c-lbl{font-size:.57rem;color:var(--muted);letter-spacing:2px;text-transform:uppercase;margin-bottom:3px}
+.c-wd{font-family:'Fraunces',serif;font-size:clamp(.95rem,2.8vw,1.45rem);font-weight:700;line-height:1.2}
+.cL .c-wd{color:var(--teal)}
+.cR .c-wd{color:var(--red)}
+.c-arr{color:var(--muted);font-size:1.2rem;flex-shrink:0}
+
+/* CLUE */
+.clue-box{background:rgba(245,200,66,.05);border:1px solid rgba(245,200,66,.2);border-radius:11px;padding:13px;text-align:center;margin:10px 0}
+.cb-lbl{font-size:.57rem;color:var(--gold);letter-spacing:2px;text-transform:uppercase;margin-bottom:3px}
+.cb-wd{font-family:'Fraunces',serif;font-size:1.9rem;font-style:italic}
+.big-inp{background:transparent;border:none;border-bottom:2px solid var(--border);border-radius:0;font-family:'Fraunces',serif;font-size:1.9rem;font-weight:700;font-style:italic;color:var(--text);padding:5px 0;text-align:center;width:100%;outline:none;transition:border-color .2s}
+.big-inp:focus{border-bottom-color:var(--gold)}
+.big-inp::placeholder{color:var(--muted)}
+
+/* SLIDER */
+.pos-sl-wrap{margin:12px 0}
+.pos-sl{-webkit-appearance:none;width:100%;height:5px;border-radius:3px;background:linear-gradient(to right,var(--teal),var(--gold),var(--red));outline:none;cursor:pointer}
+.pos-sl::-webkit-slider-thumb{-webkit-appearance:none;width:20px;height:20px;border-radius:50%;background:#fff;box-shadow:0 2px 8px rgba(0,0,0,.5);cursor:pointer;border:3px solid var(--red);transition:transform .1s}
+.pos-sl::-webkit-slider-thumb:hover{transform:scale(1.2)}
+.sl-ends{display:flex;justify-content:space-between;font-size:.6rem;margin-top:4px}
+
+/* LR VOTE */
+.lr-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:6px 0}
+.lr-btn{background:transparent;border:1px solid var(--border);border-radius:11px;padding:12px 8px;cursor:pointer;font-family:'DM Mono',monospace;font-size:.75rem;color:var(--text);transition:all .2s;text-align:center;display:flex;flex-direction:column;align-items:center;gap:4px}
+.lr-btn:hover{border-color:var(--teal)}
+.lr-btn.vL{background:rgba(74,184,193,.1);border-color:var(--teal);color:var(--teal)}
+.lr-btn.vR{background:rgba(231,76,60,.1);border-color:var(--red);color:var(--red)}
+.lr-arr{font-size:1.3rem}
+.lr-wd{font-family:'Fraunces',serif;font-size:.95rem;font-weight:700}
+
+/* INDIVIDUAL RESULTS */
+.ir-grid{display:flex;flex-direction:column;gap:5px;margin:10px 0}
+.ir-row{display:flex;align-items:center;justify-content:space-between;padding:8px 12px;background:rgba(255,255,255,.03);border:1px solid var(--border);border-radius:9px}
+.ir-nm{font-size:.76rem}
+.ir-v{font-size:.65rem;color:var(--muted)}
+.ir-pt{font-family:'Fraunces',serif;font-size:1.05rem;font-weight:700}
+
+/* RESULT BIG */
+.res-big{text-align:center;padding:14px}
+.res-pts{font-family:'Fraunces',serif;font-size:4.2rem;font-weight:900;line-height:1}
+.rp4{color:var(--teal);text-shadow:0 0 40px rgba(74,184,193,.6)}
+.rp3{color:var(--gold)}
+.rp2{color:var(--red)}
+.rp1,.rp0{color:var(--muted)}
+.res-lbl{font-size:.65rem;color:var(--muted);letter-spacing:2px;text-transform:uppercase;margin-top:5px}
+.res-zn{font-size:.9rem;margin-top:3px}
+
+/* END */
+.podium{display:flex;align-items:flex-end;justify-content:center;gap:5px;margin:24px auto;max-width:360px}
+.pod{flex:1;border-radius:11px 11px 0 0;display:flex;flex-direction:column;align-items:center;padding:12px 5px;min-height:80px;justify-content:flex-end}
+.pod:nth-child(1){background:rgba(245,200,66,.1);border:1px solid rgba(245,200,66,.25);min-height:140px;order:2}
+.pod:nth-child(2){background:rgba(255,255,255,.04);border:1px solid var(--border);min-height:108px;order:1}
+.pod:nth-child(3){background:rgba(245,132,44,.08);border:1px solid rgba(245,132,44,.2);min-height:88px;order:3}
+.pod-med{font-size:1.3rem}
+.pod-nm{font-size:.62rem;color:var(--muted);letter-spacing:1px;margin-top:3px;text-align:center}
+.pod-sc{font-family:'Fraunces',serif;font-size:1.6rem;font-weight:900}
+.pod:nth-child(1) .pod-sc{color:var(--gold)}
+.rank-tbl{width:100%;max-width:360px;margin:0 auto}
+.rk-row{display:flex;align-items:center;justify-content:space-between;padding:9px 12px;background:var(--card);border:1px solid var(--border);border-radius:9px;margin-bottom:5px}
+.rk-n{font-size:.65rem;color:var(--muted);width:20px}
+.rk-dot{width:8px;height:8px;border-radius:50%;margin-right:7px}
+.rk-nm{font-size:.8rem}
+.rk-pt{font-family:'Fraunces',serif;font-size:1.1rem;font-weight:700;color:var(--gold)}
+
+/* AI LOADING */
+.ai-load{display:flex;flex-direction:column;align-items:center;gap:10px;padding:24px}
+.spinner{width:32px;height:32px;border:3px solid var(--border);border-top-color:var(--teal);border-radius:50%;animation:spin .8s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.ai-txt{font-size:.72rem;color:var(--muted);letter-spacing:1px}
+
+/* TIP */
+.tip{background:rgba(74,184,193,.05);border:1px solid rgba(74,184,193,.14);border-radius:8px;padding:9px 13px;font-size:.7rem;color:var(--muted);margin-top:9px}
+.tip strong{color:var(--teal)}
+
+/* DIAL SVG */
+.dial-svg{width:100%;height:auto;filter:drop-shadow(0 6px 24px rgba(0,0,0,.55))}
+.dial-wrap{width:min(330px,90vw);margin:0 auto}
+
+/* ANIMATIONS */
+@keyframes fadeUp{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:translateY(0)}}
+@keyframes celebrate{0%{transform:scale(.4);opacity:0}60%{transform:scale(1.2)}100%{transform:scale(1);opacity:1}}
+.fu{animation:fadeUp .4s ease forwards}
+.cel{animation:celebrate .5s cubic-bezier(.34,1.56,.64,1) forwards}
+
+/* CONFETTI */
+.conf{position:fixed;pointer-events:none;z-index:9999;border-radius:2px;animation:fall linear forwards}
+@keyframes fall{to{transform:translateY(110vh) rotate(720deg);opacity:0}}
+
+@media(max-width:420px){.lr-grid{grid-template-columns:1fr}.theme-grid{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div id="app">
+
+<!-- HOME -->
+<div id="home-screen" class="screen active">
+  <div style="text-align:center;margin-bottom:36px" class="fu">
+    <div class="dial-wrap" style="margin-bottom:18px">
+      <svg id="home-dial" viewBox="0 0 340 195" class="dial-svg"></svg>
+    </div>
+    <div class="logo-title">Longueur d'Onde</div>
+    <div class="logo-sub">Le jeu de la fréquence mentale</div>
+  </div>
+  <div style="display:flex;flex-direction:column;gap:9px;width:100%;max-width:280px" class="fu">
+    <button class="btn btn-red btn-full" onclick="goSetup()">🎮 Nouvelle Partie</button>
+    <button class="btn btn-ghost btn-full" onclick="showScreen('rules-screen')">📖 Comment jouer</button>
+  </div>
+</div>
+
+<!-- RULES -->
+<div id="rules-screen" class="screen">
+  <div class="glass-card" style="max-width:510px">
+    <div class="sec-title">📖 Comment jouer</div>
+    <div style="display:flex;flex-direction:column;gap:11px;font-size:.78rem;color:var(--muted)">
+      <div style="display:flex;gap:9px"><div style="width:24px;height:24px;border-radius:50%;background:var(--red);display:flex;align-items:center;justify-content:center;color:#fff;font-size:.7rem;font-weight:700;flex-shrink:0">1</div><div><strong style="color:var(--text)">Vote d'orientation.</strong> Les joueurs choisissent quel mot va à gauche et lequel va à droite du spectre. La majorité décide.</div></div>
+      <div style="display:flex;gap:9px"><div style="width:24px;height:24px;border-radius:50%;background:var(--red);display:flex;align-items:center;justify-content:center;color:#fff;font-size:.7rem;font-weight:700;flex-shrink:0">2</div><div><strong style="color:var(--text)">Position secrète.</strong> La roue est placée aléatoirement. Seul le Médium voit où pointe l'aiguille.</div></div>
+      <div style="display:flex;gap:9px"><div style="width:24px;height:24px;border-radius:50%;background:var(--red);display:flex;align-items:center;justify-content:center;color:#fff;font-size:.7rem;font-weight:700;flex-shrink:0">3</div><div><strong style="color:var(--text)">Indice.</strong> Le Médium donne un seul mot qui reflète la position de l'aiguille sur le spectre.</div></div>
+      <div style="display:flex;gap:9px"><div style="width:24px;height:24px;border-radius:50%;background:var(--red);display:flex;align-items:center;justify-content:center;color:#fff;font-size:.7rem;font-weight:700;flex-shrink:0">4</div><div><strong style="color:var(--text)">Devinette.</strong> Chaque joueur positionne son curseur. La révélation dévoile la vraie position !</div></div>
+      <div style="display:flex;gap:9px"><div style="width:24px;height:24px;border-radius:50%;background:var(--red);display:flex;align-items:center;justify-content:center;color:#fff;font-size:.7rem;font-weight:700;flex-shrink:0">5</div><div><strong style="color:var(--text)">Points :</strong> <span style="color:var(--teal)">🎯 4pts</span> zone centrale bleue, <span style="color:var(--z3)">3pts</span> orange, <span style="color:var(--gold)">2pts</span> jaune. Médium gagne +1 si l'équipe fait ≥3pts.</div></div>
+    </div>
+    <button class="btn btn-ghost btn-full mt" style="margin-top:20px" onclick="showScreen('home-screen')">← Retour</button>
+  </div>
+</div>
+
+<!-- SETUP -->
+<div id="setup-screen" class="screen">
+  <div class="glass-card">
+    <div class="sec-title">⚙️ Configuration</div>
+    <div class="field">
+      <label>Joueurs (2–4)</label>
+      <div id="players-list"></div>
+      <button class="btn btn-ghost btn-sm mt" id="add-btn" onclick="addPlayer()">+ Joueur</button>
+    </div>
+    <div class="divider"></div>
+    <div class="field">
+      <label>Nombre de manches</label>
+      <select id="rounds-sel">
+        <option value="5">5 manches</option>
+        <option value="8" selected>8 manches</option>
+        <option value="10">10 manches</option>
+        <option value="12">12 manches</option>
+      </select>
+    </div>
+    <div class="field">
+      <label>Thèmes de cartes</label>
+      <div class="theme-grid" id="theme-grid"></div>
+    </div>
+    <div class="divider"></div>
+    <button class="btn btn-red btn-full" onclick="startGame()">🚀 Lancer la partie !</button>
+    <button class="btn btn-ghost btn-full mt" onclick="showScreen('home-screen')">← Retour</button>
+  </div>
+</div>
+
+<!-- GAME -->
+<div id="game-screen" class="screen">
+  <div class="g-header">
+    <div class="round-badge">Manche <span id="cur-round">1</span> / <span id="tot-rounds">8</span></div>
+    <div class="scoreboard" id="scoreboard"></div>
+  </div>
+  <div class="game-card" id="game-card"></div>
+</div>
+
+<!-- END -->
+<div id="end-screen" class="screen" style="text-align:center">
+  <div class="logo-title" style="margin-bottom:5px">Fin de partie !</div>
+  <div class="logo-sub" style="margin-bottom:22px">Classement final</div>
+  <div class="podium" id="podium"></div>
+  <div class="rank-tbl" id="rank-tbl"></div>
+  <div style="display:flex;gap:9px;margin-top:24px;flex-wrap:wrap;justify-content:center">
+    <button class="btn btn-teal" onclick="startGame()">🔄 Rejouer</button>
+    <button class="btn btn-ghost" onclick="showScreen('home-screen')">🏠 Accueil</button>
+  </div>
+</div>
+
+</div>
+
+<script>
+// ====== DATA ======
+const PC=['#e74c3c','#f5c842','#4ab8c1','#a29bfe'];
+const PE=['🔴','🟡','🟢','🔵'];
+
+const TD={
+  general:{emoji:'🌍',label:'Général',cards:[['Chaud','Froid'],['Rapide','Lent'],['Grand','Petit'],['Fort','Faible'],['Clair','Sombre'],['Dur','Mou'],['Vieux','Moderne'],['Cher','Pas cher'],['Dangereux','Sûr'],['Bruyant','Silencieux'],['Complexe','Simple'],['Naturel','Artificiel'],['Rare','Commun'],['Lourd','Léger'],['Beau','Laid'],['Sain','Nocif'],['Utile','Inutile'],['Honnête','Malhonnête'],['Populaire','Méconnu'],['Excitant','Ennuyeux']]},
+  food:{emoji:'🍕',label:'Cuisine',cards:[['Sucré','Salé'],['Épicé','Doux'],['Croquant','Mou'],['Luxueux','Simple'],['Sain','Indulgent'],['Léger','Copieux'],['Exotique','Classique'],['Acide','Neutre'],['Frais','Fermenté'],['Raffiné','Rustique']]},
+  cinema:{emoji:'🎬',label:'Cinéma',cards:[['Blockbuster','Film indé'],['Comique','Dramatique'],['Action','Romance'],['Réaliste','Fantastique'],['Culte','Oublié'],['Rapide','Contemplatif'],['Émouvant','Divertissant'],['Classique','Moderne'],['Effrayant','Rassurant'],['Sérieux','Absurde']]},
+  science:{emoji:'🔬',label:'Sciences',cards:[['Concret','Abstrait'],['Micro','Macro'],['Stable','Instable'],['Organique','Synthétique'],['Connu','Mystérieux'],['Massif','Léger'],['Solide','Fluide'],['Visible','Invisible'],['Lent','Instantané'],['Ordonné','Chaotique']]},
+  society:{emoji:'🏙️',label:'Société',cards:[['Urbain','Rural'],['Traditionnel','Progressiste'],['Individuel','Collectif'],['Riche','Modeste'],['Inclusif','Exclusif'],['Ouvert','Fermé'],['Célèbre','Anonyme'],['Engagé','Indifférent'],['Formel','Décontracté'],['Ancien','Nouveau']]},
+  sports:{emoji:'⚽',label:'Sports',cards:[['Rapide','Puissant'],['Collectif','Individuel'],['Populaire','Niché'],['Dangereux','Sûr'],['Endurance','Explosivité'],['Amateur','Professionnel'],['Simple','Complexe'],['Courageux','Stratège'],['Intérieur','Extérieur'],['Classique','Moderne']]},
+  tech:{emoji:'💻',label:'Tech',cards:[['Complexe','Simple'],['Rapide','Lent'],['Utile','Gadget'],['Cher','Accessible'],['Innovant','Dépassé'],['Ouvert','Fermé'],['Grand','Compact'],['Physique','Numérique'],['Autonome','Connecté'],['Sécurisé','Vulnérable']]},
+  custom:{emoji:'✨',label:'Personnalisé',cards:[]}
+};
+
+// ====== STATE ======
+let G={players:[],scores:[],rounds:8,curRound:0,psychicIdx:0,targetPos:50,clue:'',votes:[],card:null,usedCards:[],selectedThemes:['general'],customPairs:[],lrChoices:[]};
+
+// ====== DIAL BUILDER ======
+function pxy(cx,cy,r,deg){const rad=(deg-90)*Math.PI/180;return{x:cx+r*Math.cos(rad),y:cy+r*Math.sin(rad)}}
+function arcPath(cx,cy,r,a1,a2){const p1=pxy(cx,cy,r,a1),p2=pxy(cx,cy,r,a2);const la=Math.abs(a2-a1)>180?1:0;return`M${cx},${cy} L${p1.x},${p1.y} A${r},${r} 0 ${la} 1 ${p2.x},${p2.y} Z`}
+
+function buildDial(targetPos,showTarget,guessPos,interactive){
+  const W=340,H=196,cx=170,cy=193,R=162;
+  // angle: -90=left, 0=top, +90=right; pos 0..100 => angle -90..+90
+  const posToA=p=>(p/100)*180-90;
+  const tA=posToA(targetPos);
+  const tP=pxy(cx,cy,R*.84,tA);
+
+  // Score zones: symmetric around 0 (top/center)
+  const zones=[
+    {a1:-90,a2:-54,fill:'#1b3a52',op:.3},
+    {a1:-54,a2:-36,fill:'#f5c842',op:.85},
+    {a1:-36,a2:-18,fill:'#f5842c',op:.9},
+    {a1:-18,a2: 18,fill:'#4ab8c1',op:1},
+    {a1: 18,a2: 36,fill:'#f5842c',op:.9},
+    {a1: 36,a2: 54,fill:'#f5c842',op:.85},
+    {a1: 54,a2: 90,fill:'#1b3a52',op:.3},
+  ];
+
+  // Serrations
+  const notches=Array.from({length:40},(_,i)=>{const a=(i/40)*180-90;const p=pxy(cx,cy,R+10,a);return`<circle cx="${p.x}" cy="${p.y}" r="5.5" fill="#0c1e2e"/>`}).join('');
+
+  const zoneSVG=zones.map(z=>`<path d="${arcPath(cx,cy,R,z.a1,z.a2)}" fill="${z.fill}" opacity="${z.op}"/>`).join('');
+
+  const numData=[{a:-63,t:'2'},{a:-27,t:'3'},{a:0,t:'4'},{a:27,t:'3'},{a:63,t:'2'}];
+  const numSVG=numData.map(({a,t})=>{const p=pxy(cx,cy,R*.71,a);return`<text x="${p.x}" y="${p.y+5}" fill="#222" font-size="15" font-weight="800" font-family="Georgia,serif" text-anchor="middle">${t}</text>`}).join('');
+
+  const ticks=Array.from({length:19},(_,i)=>{const a=i*10-90;const p1=pxy(cx,cy,R-3,a),p2=pxy(cx,cy,R-13,a);return`<line x1="${p1.x}" y1="${p1.y}" x2="${p2.x}" y2="${p2.y}" stroke="rgba(0,0,0,.18)" stroke-width="${i%3===0?2:1}"/>`}).join('');
+
+  // Needles
+  let needlesSVG='';
+  if(showTarget){
+    const tPt=pxy(cx,cy,R*.85,tA);
+    needlesSVG+=`<line x1="${cx}" y1="${cy}" x2="${tPt.x}" y2="${tPt.y}" stroke="white" stroke-width="3.5" stroke-linecap="round"/>
+    <circle cx="${tPt.x}" cy="${tPt.y}" r="7" fill="white"/>`;
+    if(guessPos!=null){
+      const gA=posToA(guessPos),gP=pxy(cx,cy,R*.72,gA);
+      needlesSVG+=`<line x1="${cx}" y1="${cy}" x2="${gP.x}" y2="${gP.y}" stroke="#e74c3c" stroke-width="3" stroke-linecap="round" opacity=".85"/>
+      <circle cx="${gP.x}" cy="${gP.y}" r="6" fill="#e74c3c" opacity=".9"/>`;
+    }
+  } else if(interactive){
+    needlesSVG=`<line x1="${cx}" y1="${cy}" x2="${tP.x}" y2="${tP.y}" stroke="#e74c3c" stroke-width="4" stroke-linecap="round" id="iNeedle"/>
+    <circle cx="${tP.x}" cy="${tP.y}" r="8" fill="#e74c3c" id="iKnob"/>`;
+  } else {
+    // Psychic view: show true needle (white)
+    needlesSVG=`<line x1="${cx}" y1="${cy}" x2="${tP.x}" y2="${tP.y}" stroke="white" stroke-width="4" stroke-linecap="round"/>
+    <circle cx="${tP.x}" cy="${tP.y}" r="8" fill="white"/>`;
+  }
+
+  return`<svg viewBox="0 0 ${W} ${H}" class="dial-svg">
+    <path d="M${cx-R-14} ${cy} A${R+14} ${R+14} 0 0 1 ${cx+R+14} ${cy} Z" fill="#0c1e2e"/>
+    ${notches}
+    <path d="M${cx-R} ${cy} A${R} ${R} 0 0 1 ${cx+R} ${cy} Z" fill="#f5f0e8"/>
+    ${zoneSVG}${numSVG}${ticks}${needlesSVG}
+    <circle cx="${cx}" cy="${cy}" r="19" fill="#e74c3c" stroke="#0d1117" stroke-width="4"/>
+    <circle cx="${cx}" cy="${cy}" r="8" fill="#c0392b"/>
+    <rect x="0" y="${cy-1}" width="${W}" height="${H-cy+2}" fill="var(--card)"/>
+    <line x1="${cx-R}" y1="${cy}" x2="${cx+R}" y2="${cy}" stroke="rgba(255,255,255,.06)" stroke-width="1"/>
+  </svg>`;
+}
+
+function updateInterDial(val){
+  const pos=parseFloat(val);
+  const cx=170,cy=193,R=162;
+  const a=(pos/100)*180-90-90;const rad=a*Math.PI/180;
+  const x=cx+R*.84*Math.cos(rad),y=cy+R*.84*Math.sin(rad);
+  const n=document.getElementById('iNeedle'),k=document.getElementById('iKnob');
+  if(n){n.setAttribute('x2',x);n.setAttribute('y2',y)}
+  if(k){k.setAttribute('cx',x);k.setAttribute('cy',y)}
+  const lbl=document.getElementById('sl-val');
+  if(lbl)lbl.textContent=Math.round(pos);
+}
+
+// ====== HOME DIAL ANIM ======
+function drawHomeDial(pos){
+  document.getElementById('home-dial').innerHTML=buildDial(pos,false,null,true);
+  const iN=document.getElementById('iNeedle'),iK=document.getElementById('iKnob');
+  if(iN){iN.setAttribute('stroke','white');iN.setAttribute('stroke-width','4')}
+  if(iK){iK.setAttribute('fill','white')}
+}
+let _hp=50,_hd=1;
+drawHomeDial(_hp);
+setInterval(()=>{_hp+=_hd*(1+Math.random()*2);if(_hp>80||_hp<20)_hd*=-1;drawHomeDial(_hp)},600);
+
+// ====== UTILS ======
+function showScreen(id){document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));document.getElementById(id).classList.add('active')}
+function goSetup(){initSetup();showScreen('setup-screen')}
+function ptsForDiff(d){if(d<=10)return 4;if(d<=20)return 3;if(d<=30)return 2;if(d<=40)return 1;return 0}
+function zoneName(p){return['Hors cible','Proche','Bon','Très bon','🎯 Parfait !'][p]}
+function zoneClass(p){return['rp0','rp1','rp2','rp3','rp4'][p]}
+
+function pickCard(){
+  const active=G.selectedThemes.filter(t=>t!=='custom').flatMap(t=>TD[t].cards);
+  if(G.selectedThemes.includes('custom')&&G.customPairs.length)active.push(...G.customPairs);
+  if(!active.length)return['Bien','Mal'];
+  const avail=active.filter(c=>!G.usedCards.some(u=>u[0]===c[0]));
+  const pool=avail.length?avail:active;
+  const c=pool[Math.floor(Math.random()*pool.length)];
+  G.usedCards.push(c);return c;
+}
+
+// ====== SETUP ======
+function initSetup(){
+  G.players=['Joueur 1','Joueur 2'];G.selectedThemes=['general'];
+  renderPlayers();renderThemes();
+}
+function renderPlayers(){
+  document.getElementById('players-list').innerHTML=G.players.map((p,i)=>`
+    <div class="p-entry">
+      <div class="p-av" style="background:${PC[i]}22;border:2px solid ${PC[i]}">${PE[i]}</div>
+      <input type="text" value="${p}" placeholder="Nom" oninput="G.players[${i}]=this.value" style="flex:1">
+      ${G.players.length>2?`<button class="p-rm" onclick="remPlayer(${i})">✕</button>`:''}
+    </div>`).join('');
+  document.getElementById('add-btn').disabled=G.players.length>=4;
+}
+function addPlayer(){if(G.players.length<4){G.players.push(`Joueur ${G.players.length+1}`);renderPlayers()}}
+function remPlayer(i){G.players.splice(i,1);renderPlayers()}
+function renderThemes(){
+  document.getElementById('theme-grid').innerHTML=Object.entries(TD).map(([k,t])=>`
+    <button class="th-btn ${G.selectedThemes.includes(k)?'sel':''}" onclick="togTheme('${k}')">
+      ${t.emoji} ${t.label}
+    </button>`).join('');
+}
+function togTheme(k){const i=G.selectedThemes.indexOf(k);if(i>=0){if(G.selectedThemes.length<=1)return;G.selectedThemes.splice(i,1)}else G.selectedThemes.push(k);renderThemes()}
+
+// ====== GAME START ======
+function startGame(){
+  document.querySelectorAll('#players-list input').forEach((el,i)=>{if(G.players[i]!==undefined)G.players[i]=el.value||`Joueur ${i+1}`});
+  G.rounds=parseInt(document.getElementById('rounds-sel')?.value||8);
+  G.scores=G.players.map(()=>0);G.curRound=0;G.usedCards=[];G.customPairs=[];
+  showScreen('game-screen');
+  document.getElementById('tot-rounds').textContent=G.rounds;
+  nextRound();
+}
+
+function nextRound(){
+  if(G.curRound>=G.rounds){endGame();return}
+  G.curRound++;G.votes=G.players.map(()=>null);G.lrChoices=G.players.map(()=>null);
+  G.psychicIdx=(G.curRound-1)%G.players.length;
+  G.targetPos=15+Math.random()*70;G.clue='';G.card=null;
+  document.getElementById('cur-round').textContent=G.curRound;
+  updateScoreboard();
+  // If custom theme included → show theme input step first
+  if(G.selectedThemes.includes('custom')){
+    phaseCustomTheme();
+  } else {
+    G.card=pickCard();
+    phaseLRVote();
+  }
+}
+
+function updateScoreboard(){
+  document.getElementById('scoreboard').innerHTML=G.players.map((p,i)=>`
+    <div class="sc-chip ${i===G.psychicIdx?'is-psychic':''}">
+      <div class="sc-n">${p.substring(0,7)}</div>
+      <div class="sc-p" style="color:${PC[i]}">${G.scores[i]}</div>
+      ${i===G.psychicIdx?'<div class="sc-r">🔮 Médium</div>':''}
+    </div>`).join('');
+}
+
+// ====== PHASE: CUSTOM THEME ======
+function phaseCustomTheme(){
+  const pn=G.players[G.psychicIdx];
+  document.getElementById('game-card').innerHTML=`
+    <div class="phase-pill pp-gold fu">✨ Thème Personnalisé</div>
+    <div style="font-family:'Fraunces',serif;font-size:1.25rem;font-weight:700;margin-bottom:3px">${pn}</div>
+    <div style="font-size:.75rem;color:var(--muted);margin-bottom:14px">choisit le thème de cette manche</div>
+    <div style="background:rgba(74,184,193,.05);border:1px solid rgba(74,184,193,.2);border-radius:13px;padding:16px">
+      <div style="font-size:.62rem;color:var(--teal);letter-spacing:2px;text-transform:uppercase;margin-bottom:9px">🎯 Entrez un thème</div>
+      <div class="field">
+        <input type="text" id="cti" placeholder="ex : Animaux, Musique, Philosophie…" maxlength="40">
+      </div>
+      <div class="tip"><strong>L'IA va générer des paires de mots opposés sur votre thème !</strong></div>
+    </div>
+    <button class="btn btn-teal btn-full mt" onclick="genCustomWords()" style="margin-top:14px">🤖 Générer avec l'IA</button>
+    <button class="btn btn-ghost btn-full mt" onclick="skipCustom()">Passer (thème classique)</button>
+  `;
+}
+
+async function genCustomWords(){
+  const theme=document.getElementById('cti')?.value?.trim();
+  if(!theme)return;
+  document.getElementById('game-card').innerHTML=`<div class="ai-load"><div class="spinner"></div><div class="ai-txt">L'IA génère des mots sur "${theme}"…</div></div>`;
+  try{
+    const r=await fetch('https://api.anthropic.com/v1/messages',{
+      method:'POST',headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({model:'claude-sonnet-4-20250514',max_tokens:400,
+        messages:[{role:'user',content:`Tu joues au jeu Longueur d'Onde. Génère 8 paires de mots opposés sur le thème: "${theme}".
+Chaque paire doit représenter deux extrêmes d'un spectre lié à ce thème.
+Réponds UNIQUEMENT en JSON strict, format: {"pairs":[["motA","motB"],["motA","motB"],...]}
+Aucun texte avant ou après. Uniquement le JSON.`}]})
+    });
+    const data=await r.json();
+    const txt=data.content.map(c=>c.text||'').join('');
+    const clean=txt.replace(/```json|```/g,'').trim();
+    const parsed=JSON.parse(clean);
+    G.customPairs=parsed.pairs;
+    G.card=parsed.pairs[Math.floor(Math.random()*parsed.pairs.length)];
+    G.usedCards.push(G.card);
+    phaseLRVote(theme);
+  }catch(e){
+    G.selectedThemes=G.selectedThemes.filter(t=>t!=='custom');
+    if(!G.selectedThemes.length)G.selectedThemes=['general'];
+    G.card=pickCard();phaseLRVote();
+  }
+}
+
+function skipCustom(){
+  const fallbacks=G.selectedThemes.filter(t=>t!=='custom');
+  const activeThemes=fallbacks.length?fallbacks:['general'];
+  const active=activeThemes.flatMap(t=>TD[t].cards);
+  G.card=active[Math.floor(Math.random()*active.length)]||['Bien','Mal'];
+  G.usedCards.push(G.card);phaseLRVote();
+}
+
+// ====== PHASE: LR VOTE ======
+function phaseLRVote(themeName){
+  const [w1,w2]=G.card;
+  G.lrChoices=G.players.map(()=>null);
+
+  const rows=G.players.map((p,i)=>`
+    <div style="margin-bottom:9px">
+      <div style="font-size:.63rem;color:var(--muted);letter-spacing:1px;margin-bottom:5px">${PE[i]} ${p}</div>
+      <div class="lr-grid">
+        <button class="lr-btn" id="lr${i}a" onclick="voteLR(${i},0)">
+          <span class="lr-arr">←</span>
+          <span class="lr-wd" style="color:var(--teal)">${w1}</span>
+          <span style="font-size:.58rem;color:var(--muted)">à gauche</span>
+        </button>
+        <button class="lr-btn" id="lr${i}b" onclick="voteLR(${i},1)">
+          <span class="lr-arr">→</span>
+          <span class="lr-wd" style="color:var(--red)">${w2}</span>
+          <span style="font-size:.58rem;color:var(--muted)">à gauche</span>
+        </button>
+      </div>
+    </div>`).join('');
+
+  document.getElementById('game-card').innerHTML=`
+    <div class="phase-pill pp-white fu">🗳️ Vote Orientation</div>
+    <div style="font-family:'Fraunces',serif;font-size:1.1rem;font-weight:700;margin-bottom:3px">Quel mot va à gauche ?</div>
+    <div style="font-size:.73rem;color:var(--muted);margin-bottom:14px">Chaque joueur vote — la majorité décide de l'orientation du spectre.</div>
+    <div style="background:rgba(255,255,255,.03);border-radius:13px;padding:14px;margin-bottom:14px;display:flex;justify-content:space-around;align-items:center">
+      <div style="text-align:center"><div style="font-size:.57rem;color:var(--muted);letter-spacing:1px;margin-bottom:3px">MOT A</div><div style="font-family:'Fraunces',serif;font-size:1.5rem;font-weight:700">${w1}</div></div>
+      <div style="font-size:1.4rem;color:var(--muted)">↔</div>
+      <div style="text-align:center"><div style="font-size:.57rem;color:var(--muted);letter-spacing:1px;margin-bottom:3px">MOT B</div><div style="font-family:'Fraunces',serif;font-size:1.5rem;font-weight:700">${w2}</div></div>
+    </div>
+    ${rows}
+    <button class="btn btn-red btn-full mt" id="lr-ok" onclick="confirmLR()" disabled>Confirmer l'orientation →</button>
+  `;
+}
+
+function voteLR(pi,choice){
+  G.lrChoices[pi]=choice;
+  const a=document.getElementById(`lr${pi}a`),b=document.getElementById(`lr${pi}b`);
+  if(a&&b){a.className='lr-btn'+(choice===0?' vL':'');b.className='lr-btn'+(choice===1?' vL':'')}
+  const ok=document.getElementById('lr-ok');
+  if(ok)ok.disabled=G.lrChoices.some(v=>v===null);
+}
+
+function confirmLR(){
+  const [w1,w2]=G.card;
+  const v0=G.lrChoices.filter(v=>v===0).length,v1=G.lrChoices.filter(v=>v===1).length;
+  G.card=v0>=v1?[w1,w2]:[w2,w1];
+  phasePsychic();
+}
+
+// ====== PHASE: PSYCHIC ======
+function phasePsychic(){
+  const pn=G.players[G.psychicIdx];
+  const [left,right]=G.card;
+  document.getElementById('game-card').innerHTML=`
+    <div class="phase-pill pp-gold fu">🔮 Médium : ${pn}</div>
+    <div style="font-size:.75rem;color:var(--muted);margin-bottom:12px">Seul ${pn} voit la position de l'aiguille. Les autres regardent ailleurs !</div>
+    <div class="cpair fu">
+      <div class="con cL"><div class="c-lbl">Gauche</div><div class="c-wd">${left}</div></div>
+      <div class="c-arr">⟶</div>
+      <div class="con cR"><div class="c-lbl">Droite</div><div class="c-wd">${right}</div></div>
+    </div>
+    <div style="background:rgba(245,200,66,.05);border:1px solid rgba(245,200,66,.18);border-radius:13px;padding:16px;margin:12px 0">
+      <div style="font-size:.6rem;color:var(--gold);letter-spacing:2px;text-transform:uppercase;margin-bottom:10px">🎯 Position secrète de l'aiguille</div>
+      <div class="dial-wrap">${buildDial(G.targetPos,false,null,false)}</div>
+      <div style="display:flex;justify-content:space-between;font-size:.62rem;margin-top:5px">
+        <span style="color:var(--teal)">${left}</span><span style="color:var(--red)">${right}</span>
+      </div>
+    </div>
+    <div class="field" style="margin-top:16px">
+      <label>Votre indice (un seul mot)</label>
+      <input type="text" class="big-inp" id="clue-inp" placeholder="Votre mot…" maxlength="25">
+    </div>
+    <button class="btn btn-gold btn-full" onclick="submitClue()">✅ Valider l'indice</button>
+  `;
+}
+
+function submitClue(){
+  const v=document.getElementById('clue-inp')?.value?.trim();
+  if(!v)return;
+  G.clue=v;phaseGuess(0);
+}
+
+// ====== PHASE: GUESSING ======
+function phaseGuess(step){
+  const guessers=G.players.map((p,i)=>({name:p,idx:i})).filter(g=>g.idx!==G.psychicIdx);
+  if(step>=guessers.length){phaseReveal();return}
+  const g=guessers[step];
+  const [left,right]=G.card;
+  document.getElementById('game-card').innerHTML=`
+    <div class="phase-pill pp-teal fu">🎯 Devinette — ${g.name}</div>
+    <div class="clue-box fu">
+      <div class="cb-lbl">Indice du Médium</div>
+      <div class="cb-wd">"${G.clue}"</div>
+    </div>
+    <div class="cpair">
+      <div class="con cL"><div class="c-lbl">Gauche</div><div class="c-wd">${left}</div></div>
+      <div class="c-arr">⟶</div>
+      <div class="con cR"><div class="c-lbl">Droite</div><div class="c-wd">${right}</div></div>
+    </div>
+    <div style="margin:12px 0">
+      <div style="font-size:.62rem;color:var(--muted);letter-spacing:1px;margin-bottom:6px">POSITIONNE L'AIGUILLE</div>
+      <div class="dial-wrap" id="dial-preview">${buildDial(50,false,null,true)}</div>
+      <div class="pos-sl-wrap">
+        <input type="range" class="pos-sl" id="pos-sl" min="0" max="100" value="50"
+          oninput="onSlider(this.value,'${left}','${right}')">
+        <div class="sl-ends">
+          <span style="color:var(--teal)">${left}</span>
+          <span id="sl-val" style="color:var(--gold)">50</span>
+          <span style="color:var(--red)">${right}</span>
+        </div>
+      </div>
+    </div>
+    <button class="btn btn-teal btn-full" onclick="submitGuess(${g.idx},${step})">
+      ✅ Valider · ${step+1}/${guessers.length}
+    </button>
+  `;
+}
+
+function onSlider(val){
+  document.getElementById('sl-val').textContent=Math.round(val);
+  updateInterDial(val);
+}
+
+function submitGuess(pidx,step){
+  const v=document.getElementById('pos-sl');
+  G.votes[pidx]=v?parseFloat(v.value):50;
+  phaseGuess(step+1);
+}
+
+// ====== PHASE: REVEAL ======
+function phaseReveal(){
+  const [left,right]=G.card;
+  const target=G.targetPos;
+  const guessers=G.players.map((p,i)=>({name:p,idx:i})).filter(g=>g.idx!==G.psychicIdx);
+  const validVotes=guessers.map(g=>G.votes[g.idx]).filter(v=>v!=null);
+  const avgGuess=validVotes.length?validVotes.reduce((a,b)=>a+b,0)/validVotes.length:50;
+
+  let teamBest=0;
+  guessers.forEach(g=>{
+    const v=G.votes[g.idx];if(v==null)return;
+    const p=ptsForDiff(Math.abs(v-target));
+    G.scores[g.idx]+=p;if(p>teamBest)teamBest=p;
+  });
+  if(teamBest>=3)G.scores[G.psychicIdx]+=1;
+  updateScoreboard();
+
+  const avgPts=ptsForDiff(Math.abs(avgGuess-target));
+
+  document.getElementById('game-card').innerHTML=`
+    <div class="phase-pill pp-red fu">🎉 Révélation !</div>
+    <div class="cpair">
+      <div class="con cL"><div class="c-wd">${left}</div></div>
+      <div class="c-arr">⟶</div>
+      <div class="con cR"><div class="c-wd">${right}</div></div>
+    </div>
+    <div class="clue-box" style="margin-bottom:10px">
+      <div class="cb-lbl">Indice</div><div class="cb-wd">"${G.clue}"</div>
+    </div>
+    <div class="dial-wrap">${buildDial(target,true,avgGuess,false)}</div>
+    <div style="display:flex;justify-content:space-between;font-size:.62rem;margin-top:4px;margin-bottom:12px">
+      <span style="color:var(--teal)">${left}</span>
+      <span style="color:var(--muted);font-size:.58rem">⬜ Cible &nbsp;·&nbsp; 🔴 Devinette moy.</span>
+      <span style="color:var(--red)">${right}</span>
+    </div>
+    <div class="ir-grid">
+      ${guessers.map(g=>{const v=G.votes[g.idx];const p=v!=null?ptsForDiff(Math.abs(v-target)):0;return`
+        <div class="ir-row">
+          <div style="display:flex;align-items:center;gap:7px">
+            <div style="width:7px;height:7px;border-radius:50%;background:${PC[g.idx]}"></div>
+            <div class="ir-nm">${g.name}</div>
+          </div>
+          <div class="ir-v">pos: ${v!=null?Math.round(v):'—'}</div>
+          <div class="ir-pt" style="color:${p>=3?'var(--teal)':p>=2?'var(--gold)':'var(--muted)'}">+${p}pts</div>
+        </div>`}).join('')}
+      <div class="ir-row" style="border-color:rgba(245,200,66,.2)">
+        <div style="display:flex;align-items:center;gap:7px">
+          <div style="width:7px;height:7px;border-radius:50%;background:${PC[G.psychicIdx]}"></div>
+          <div class="ir-nm">🔮 ${G.players[G.psychicIdx]}</div>
+        </div>
+        <div class="ir-v">Médium</div>
+        <div class="ir-pt" style="color:${teamBest>=3?'var(--gold)':'var(--muted)'}">${teamBest>=3?'+1 bonus':'0'}</div>
+      </div>
+    </div>
+    <div class="res-big cel">
+      <div class="res-pts ${zoneClass(avgPts)}">${avgPts}</div>
+      <div class="res-lbl">points</div>
+      <div class="res-zn">${zoneName(avgPts)}</div>
+    </div>
+    <button class="btn btn-red btn-full mt" onclick="nextRound()">
+      ${G.curRound>=G.rounds?'🏆 Voir les résultats':'➡️ Manche suivante'}
+    </button>
+  `;
+  if(avgPts===4)confetti(50);
+}
+
+// ====== END ======
+function endGame(){
+  showScreen('end-screen');
+  const sorted=G.players.map((p,i)=>({name:p,score:G.scores[i],idx:i})).sort((a,b)=>b.score-a.score);
+  const medals=['🥇','🥈','🥉'];
+  document.getElementById('podium').innerHTML=sorted.slice(0,Math.min(3,sorted.length)).map((p,i)=>`
+    <div class="pod"><div class="pod-med">${medals[i]}</div><div class="pod-sc" style="color:${PC[p.idx]}">${p.score}</div><div class="pod-nm">${p.name}</div></div>
+  `).join('');
+  document.getElementById('rank-tbl').innerHTML=sorted.map((p,i)=>`
+    <div class="rk-row">
+      <div class="rk-n">${i+1}</div>
+      <div style="display:flex;align-items:center;flex:1">
+        <div class="rk-dot" style="background:${PC[p.idx]}"></div>
+        <div class="rk-nm">${p.name}</div>
+      </div>
+      <div class="rk-pt">${p.score} pts</div>
+    </div>`).join('');
+  confetti(80);
+}
+
+// ====== CONFETTI ======
+function confetti(n=40){
+  const cols=['#e74c3c','#f5c842','#4ab8c1','#a29bfe','#2ecc71','#ff9ff3'];
+  for(let i=0;i<n;i++)setTimeout(()=>{
+    const el=document.createElement('div');el.className='conf';
+    el.style.cssText=`left:${Math.random()*100}vw;top:-10px;background:${cols[Math.floor(Math.random()*cols.length)]};transform:rotate(${Math.random()*360}deg);animation-duration:${1.5+Math.random()*2}s;animation-delay:${Math.random()*.4}s;width:${5+Math.random()*8}px;height:${5+Math.random()*8}px;border-radius:${Math.random()>.5?'50%':'2px'}`;
+    document.body.appendChild(el);setTimeout(()=>el.remove(),3500);
+  },i*25);
+}
+
+initSetup();
+</script>
+</body>
+</html>
